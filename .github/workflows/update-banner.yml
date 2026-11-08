@@ -4,6 +4,18 @@ on:
   schedule:
     - cron: '0 0 1 * *'
   workflow_dispatch:
+    inputs:
+      season:
+        description: 'Season to toggle (auto, SPRING, SUMMER, FALL, WINTER)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - SPRING
+          - SUMMER
+          - FALL
+          - WINTER
 
 jobs:
   update-banner:
@@ -15,38 +27,45 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Update README Banner
+        env:
+          OVERRIDE_SEASON: ${{ inputs.season }}
         run: |
-          MONTH=$(date +%m)
+          python3 - << 'EOF'
+          import os
+          import re
+          from datetime import datetime, timezone
 
-          SPRING="https://i.pinimg.com/originals/3a/82/56/3a8256b391b0de71639848f2815c2b14.gif"
-          SUMMER="https://64.media.tumblr.com/342233551f34116302414bf70505ed9c/ebeaa7d80c0a7223-37/s540x810/334ee9ef7b6abbb2eb55aea122d536c565ac29be.gif"
-          FALL="https://cdnb.artstation.com/p/assets/images/images/025/112/011/original/anas-abdin-x-5d7af4f1d2e4ee9ddcb73250ee3d5c6b-c52e7ex-640.gif?1584652962"
-          WINTER="https://cdna.artstation.com/p/assets/images/images/025/111/492/original/anas-abdin-snow.gif?1584651553"
+          override = os.getenv("OVERRIDE_SEASON", "").strip().upper()
+          if override in ["SPRING", "SUMMER", "FALL", "WINTER"]:
+              target_season = override
+          else:
+              month = datetime.now(timezone.utc).month
+              if 3 <= month <= 5:
+                  target_season = "SPRING"
+              elif 6 <= month <= 8:
+                  target_season = "SUMMER"
+              elif 9 <= month <= 11:
+                  target_season = "FALL"
+              else:
+                  target_season = "WINTER"
 
-          if [ "$MONTH" -ge 03 ] && [ "$MONTH" -le 05 ]; then
-            SELECTED_URL="$SPRING"
-          elif [ "$MONTH" -ge 06 ] && [ "$MONTH" -le 08 ]; then
-            SELECTED_URL="$SUMMER"
-          elif [ "$MONTH" -ge 09 ] && [ "$MONTH" -le 11 ]; then
-            SELECTED_URL="$FALL"
-          else
-            SELECTED_URL="$WINTER"
-          fi
+          print(f"Target season: {target_season}")
 
-          echo "Selected URL: $SELECTED_URL"
+          with open("README.md", "r", encoding="utf-8", newline="") as f:
+              content = f.read()
 
-          awk -v url="$SELECTED_URL" '
-            // {
-              print;
-              print "  <img src=\"" url "\" alt=\"Seasonal Banner\" width=\"100%\" style=\"max-width: 700px;\">";
-              skip = 1;
-              next;
-            }
-            // {
-              skip = 0;
-            }
-            !skip { print }
-          ' README.md > README.tmp && mv README.tmp README.md
+          seasons = ["SPRING", "SUMMER", "FALL", "WINTER"]
+          for s in seasons:
+              pattern = rf'(<!--\s*{s}\s*-->\s*)(?:<!--\s*)?(<img\b[^>]*>)(?:\s*-->)?'
+              if s == target_season:
+                  replacement = r'\1\2'
+              else:
+                  replacement = r'\1<!-- \2 -->'
+              content = re.sub(pattern, replacement, content)
+
+          with open("README.md", "w", encoding="utf-8", newline="") as f:
+              f.write(content)
+          EOF
 
           echo "--- Resulting README.md diff ---"
           git diff README.md
