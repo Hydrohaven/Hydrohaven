@@ -11,7 +11,6 @@ I like making stuff I find fun or cool. Tryna do more game dev and embedded cuz 
   🎮 Game Dev! (Unity)<br>
   🖼️ Photo-editing<br>
   🧊 3D-modeling/Blender (soon)<br>
-  📟 Embedded (soon)
 </div>
 
 <br>
