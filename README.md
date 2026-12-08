@@ -6,11 +6,12 @@
 
 I like making stuff I find fun or cool. Tryna do more game dev and embedded cuz its way cooler than web dev 😁
 
-## Currently learning...
+## Want to learn...
 <div style="padding-left: 20px;">
-  🎮 Game Dev! (Unity)<br>
-  🖼️ Photo-editing<br>
-  🧊 3D-modeling/Blender (soon)<br>
+  🎮 Game Dev (Unity/Godot)<br>
+  🖼️ Photo-editing + Photography<br>
+  👾 Pixel Art (aseprite)<br>
+  🧊 3D-modeling/Blender (not soon)<br>
 </div>
 
 <br>
